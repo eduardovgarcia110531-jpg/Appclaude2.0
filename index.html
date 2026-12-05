@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Charla</title>
+<style>
+:root{--bg:#f3f6f4;--surface:#fff;--ink:#1c2b26;--muted:#6b7d76;--me:#1f6f5c;--me-ink:#fff;--bot:#e4ece8;--line:#d5dfda;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a17;--surface:#1a2420;--ink:#e6efeb;--muted:#8fa299;--me:#2f9a80;--me-ink:#fff;--bot:#25322d;--line:#2d3b36}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column}
+header{padding:14px 18px;background:var(--surface);border-bottom:1px solid var(--line);font-weight:600;font-size:17px}
+header small{display:block;font-weight:400;color:var(--muted);font-size:13px;margin-top:2px}
+#log{flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:82%;padding:10px 14px;border-radius:18px;line-height:1.4;font-size:16px;white-space:pre-wrap;word-wrap:break-word}
+.bot{background:var(--bot);align-self:flex-start;border-bottom-left-radius:5px}
+.me{background:var(--me);color:var(--me-ink);align-self:flex-end;border-bottom-right-radius:5px}
+.typing{color:var(--muted);font-style:italic}
+form{display:flex;gap:8px;padding:10px 12px;background:var(--surface);border-top:1px solid var(--line)}
+input{flex:1;font:inherit;font-size:16px;padding:11px 16px;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--ink);outline:none}
+input:focus-visible{border-color:var(--me)}
+button{font:inherit;font-weight:600;border:0;border-radius:22px;padding:0 18px;background:var(--me);color:var(--me-ink);cursor:pointer}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+</style>
+</head>
+<body>
+<header>Charla<small>Respuestas predefinidas</small></header>
+<div id="log" aria-live="polite"></div>
+<form id="f"><input id="t" autocomplete="off" placeholder="Escribe un mensaje" aria-label="Mensaje"><button type="submit">Enviar</button></form>
+<script>
+// Edita esta lista: cada regla tiene palabras clave (k) y respuestas posibles (r).
+var REGLAS=[
+ {k:["hola","buenas","hey","qué onda","que onda"],r:["¡Hola! ¿Cómo estás?","¡Qué gusto saludarte! ¿Cómo va tu día?"]},
+ {k:["cómo estás","como estas","qué tal","que tal"],r:["Muy bien, gracias por preguntar. ¿Y tú?","Todo en orden por aquí. ¿Y tú cómo vas?"]},
+ {k:["nombre","quién eres","quien eres"],r:["Soy tu asistente de respuestas predefinidas. Todavía no tengo nombre, ¿cuál me pones?"]},
+ {k:["qué haces","que haces","qué puedes","que puedes"],r:["Platico contigo con las respuestas que me dejaron preparadas. ¿Probamos con algo?"]},
+ {k:["gracias"],r:["¡De nada!","Para eso estoy."]},
+ {k:["adiós","adios","chao","hasta luego","bye"],r:["¡Hasta pronto, Edward!","Nos vemos, cuídate mucho."]},
+ {k:["chiste"],r:["¿Qué le dice un jardinero a otro? Disfruta mientras pocas.","¿Por qué los pájaros vuelan al sur? Porque caminando tardarían mucho."]},
+ {k:["triste","mal","cansado"],r:["Lamento escuchar eso. ¿Quieres contarme qué pasó?"]},
+ {k:["bien","feliz","contento"],r:["Qué bueno, me alegra. ¿Qué lo hizo especial?"]}
+];
+var DEFECTO=["Mmm, cuéntame más.","Interesante. ¿Por qué lo dices?","No tengo una respuesta preparada para eso, pero sigo escuchando.","¿Y qué piensas tú al respecto?"];
+var log=document.getElementById("log"),t=document.getElementById("t"),f=document.getElementById("f");
+function add(txt,cls){var d=document.createElement("div");d.className="msg "+cls;d.textContent=txt;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function norm(s){return s.toLowerCase()}
+function responder(m){var x=norm(m);for(var i=0;i<REGLAS.length;i++){for(var j=0;j<REGLAS[i].k.length;j++){if(x.indexOf(REGLAS[i].k[j])>-1)return pick(REGLAS[i].r)}}return pick(DEFECTO)}
+f.addEventListener("submit",function(e){e.preventDefault();var m=t.value.trim();if(!m)return;add(m,"me");t.value="";var w=add("Escribiendo…","bot typing");setTimeout(function(){w.remove();add(responder(m),"bot")},600+Math.random()*500)});
+add("¡Hola! Escríbeme lo que quieras y te respondo.","bot");
+</script>
+</body>
+</html>
